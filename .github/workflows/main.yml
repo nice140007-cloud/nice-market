@@ -1,1 +1,11 @@
+name: Actions 실행 테스트
 
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 실행 확인
+        run: echo "GitHub Actions is working."
