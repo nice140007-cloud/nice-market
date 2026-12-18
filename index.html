@@ -104,13 +104,17 @@
     nav .chat { background: #f6ecd1; border-color: #dac69d; }
     nav .action, nav button, .links .action { border-color: #e1d2b2; }
     .links .action, nav .action:not(.primary), nav button:not(.chat) { background: #fffdf8; }
+    .trade-search {
+      width: 100%; margin: 12px 0 4px; padding: 8px 10px; border: 1px solid #c9ddce;
+      border-radius: 8px; min-height: 42px; color: inherit; background: #fffdf8; font: inherit;
+    }
   </style>
 </head>
 <body>
   <main>
     <div class="market-banner">
       <button class="market-strip" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
-        <strong>안양 아파트 최근 실거래가</strong>
+        <strong>우리동네 아파트 최근 실거래가</strong>
         <small id="market-summary">평촌트리지아 · 호계동 무궁화단지</small>
       </button>
       <button class="market-rotation" id="market-rotation" type="button"
@@ -139,6 +143,18 @@
         <small>자료 출처 · 국토교통부 아파트 매매 실거래가</small>
         <button class="toggle" id="show-front" type="button" aria-controls="front-face"><span class="menu-label"><svg class="menu-icon menu-icon--switch" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 0 0-13-3L4 8m0-4v4h4m-4 8a8 8 0 0 0 13 3l3-3m0 4v-4h-4"/></svg>명함 앞면 보기</span></button>
       </section>
+      <section class="face trades" id="district-face" aria-labelledby="district-title" hidden>
+        <h2 id="district-title" tabindex="-1">안양 동안구 아파트 실거래가(매일 업데이트)</h2>
+        <p>이번 달과 직전 두 달의 아파트 매매 신고 자료</p>
+        <small id="district-status" role="status">거래 자료를 불러오는 중이에요.</small>
+        <input class="trade-search" id="district-search" type="search"
+          aria-label="동 또는 단지 검색" placeholder="동 또는 단지 검색" hidden>
+        <small id="district-count"></small>
+        <ul class="trade-list" id="district-list"></ul>
+        <button class="toggle" id="district-more" type="button" hidden>거래 더 보기</button>
+        <small>출처 · 국토교통부 아파트 매매 실거래가 상세 자료</small>
+        <button class="toggle" id="district-back" type="button" aria-controls="front-face">명함 앞면 보기</button>
+      </section>
     </section>
 
     <nav aria-label="연락 및 명함 공유">
@@ -153,8 +169,8 @@
     <p id="share-status" role="status"></p>
 
     <section class="links" aria-label="평촌 부동산 정보">
-      <button class="action" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
-        <span class="menu-label"><svg class="menu-icon menu-icon--trades" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg><span>안양 아파트 실거래가<small>국토교통부 공개 자료</small></span></span><span aria-hidden="true">›</span>
+      <button class="action" id="show-district" type="button" aria-controls="district-face" aria-expanded="false">
+        <span class="menu-label"><svg class="menu-icon menu-icon--trades" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg><span>안양 동안구 아파트 실거래가(매일 업데이트)<small>국토교통부 공개 자료</small></span></span><span aria-hidden="true">›</span>
       </button>
       <a class="action" href="https://blog.naver.com/master_roh">
         <span class="menu-label"><svg class="menu-icon menu-icon--blog" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><span>네이버 블로그<small>평촌·호계동 매물과 시장 동향</small></span></span><span aria-hidden="true">›</span>
@@ -174,19 +190,29 @@
 
     const frontFace = document.querySelector('#front-face');
     const tradesFace = document.querySelector('#trades-face');
+    const districtFace = document.querySelector('#district-face');
     const tradeButtons = document.querySelectorAll('[data-show-trades]');
+    const districtButton = document.querySelector('#show-district');
+    let openingButton;
 
-    function setTradesOpen(open) {
-      frontFace.hidden = open;
-      tradesFace.hidden = !open;
-      for (const button of tradeButtons) button.setAttribute('aria-expanded', String(open));
-      document.querySelector(open ? '#trades-title' : '#front-face button').focus();
+    function showFace(face, trigger) {
+      frontFace.hidden = face !== frontFace;
+      tradesFace.hidden = face !== tradesFace;
+      districtFace.hidden = face !== districtFace;
+      for (const button of tradeButtons) button.setAttribute('aria-expanded', String(face === tradesFace));
+      districtButton.setAttribute('aria-expanded', String(face === districtFace));
+      if (trigger) openingButton = trigger;
+      const focusTarget = face === frontFace ? openingButton : face.querySelector('h2');
+      focusTarget?.focus();
     }
 
     for (const button of tradeButtons) {
-      button.addEventListener('click', () => setTradesOpen(true));
+      button.addEventListener('click', () => showFace(tradesFace, button));
     }
-    document.querySelector('#show-front').addEventListener('click', () => setTradesOpen(false));
+    districtButton.addEventListener('click', () => showFace(districtFace, districtButton));
+    for (const id of ['#show-front', '#district-back']) {
+      document.querySelector(id).addEventListener('click', () => showFace(frontFace));
+    }
 
     function formatPrice(amount) {
       const eok = Math.floor(amount / 10000);
@@ -230,6 +256,58 @@
       updateRotation(!reducedMotion.matches);
     }
 
+    function createTradeRow(trade, showNeighborhood = false) {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      const details = document.createElement('small');
+      const neighborhood = showNeighborhood && trade.neighborhood ? trade.neighborhood + ' · ' : '';
+      name.textContent = neighborhood + trade.name + ' · ' + formatPrice(trade.amount);
+      details.textContent = '전용 ' + trade.area + '㎡ · 계약일 ' + trade.date;
+      item.append(name, details);
+      return item;
+    }
+
+    function showDistrictTrades(trades, checkedAt) {
+      const status = document.querySelector('#district-status');
+      if (!Array.isArray(trades)) {
+        status.textContent = '동안구 전체 자료를 아직 불러올 수 없어요.';
+        return;
+      }
+
+      status.textContent = checkedAt;
+      const list = document.querySelector('#district-list');
+      const search = document.querySelector('#district-search');
+      const count = document.querySelector('#district-count');
+      const more = document.querySelector('#district-more');
+      let shown = 0;
+      let matches = trades;
+
+      function showNextPage() {
+        const next = matches.slice(shown, shown + 30);
+        list.append(...next.map(trade => createTradeRow(trade, true)));
+        shown += next.length;
+        count.textContent = matches.length
+          ? matches.length.toLocaleString('ko-KR') + '건 중 ' + shown.toLocaleString('ko-KR') + '건 표시'
+          : '해당하는 거래가 없어요.';
+        more.hidden = shown >= matches.length;
+      }
+
+      function filterTrades() {
+        const query = search.value.replace(/\s+/g, '').toLowerCase();
+        matches = trades.filter(trade =>
+          (trade.neighborhood + trade.name).replace(/\s+/g, '').toLowerCase().includes(query)
+        );
+        shown = 0;
+        list.replaceChildren();
+        showNextPage();
+      }
+
+      search.hidden = !trades.length;
+      search.addEventListener('input', filterTrades);
+      more.addEventListener('click', showNextPage);
+      showNextPage();
+    }
+
     async function showTrades() {
       const status = document.querySelector('#trades-status');
       const list = document.querySelector('#trade-list');
@@ -241,22 +319,17 @@
           timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
           hour: 'numeric', minute: '2-digit'
         });
-        status.textContent = '자료 조회 ' + dateFormat.format(new Date(data.updatedAt)) + ' · 한국시간';
+        const checkedAt = '자료 조회 ' + dateFormat.format(new Date(data.updatedAt)) + ' · 한국시간';
+        status.textContent = checkedAt;
         if (!data.trades.length) {
           status.textContent += ' · 조회 기간 내 표시할 거래가 없어요.';
         }
         showMarketSummary(data.trades);
-        for (const trade of data.trades) {
-          const item = document.createElement('li');
-          const name = document.createElement('strong');
-          const details = document.createElement('small');
-          name.textContent = trade.name + ' · ' + formatPrice(trade.amount);
-          details.textContent = '전용 ' + trade.area + '㎡ · 계약일 ' + trade.date;
-          item.append(name, details);
-          list.append(item);
-        }
+        list.append(...data.trades.map(trade => createTradeRow(trade)));
+        showDistrictTrades(data.districtTrades, checkedAt);
       } catch {
         status.textContent = '현재 거래 자료를 불러올 수 없어요.';
+        document.querySelector('#district-status').textContent = status.textContent;
       }
     }
     showTrades();
