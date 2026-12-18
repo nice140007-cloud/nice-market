@@ -3,60 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="평촌좋은집공인중개사사무소 좋은집소장 모바일 명함">
   <title>평촌좋은집부동산 | 좋은집소장</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: #eaf5ef;
-      color: #173d32;
-      font-family: system-ui, sans-serif;
+    [hidden] { display: none !important; }
+    body { margin: 0; padding: 16px 14px 30px; background: #edf5ef; color: #173d32; font: 1rem/1.5 system-ui, sans-serif; }
+    main { width: min(100%, 408px); margin: auto; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.1rem, 4.5vw, 1.38rem); }
+    h2 { font-size: 1.1rem; }
+    small { display: block; color: #4a6358; }
+    :focus-visible { outline: 3px solid #a47927; outline-offset: 3px; }
+    .action, button {
+      display: grid; place-items: center; min-height: 48px; border: 1px solid #cfdfd5;
+      border-radius: 13px; padding: 8px; background: #fff; color: #173d32; font: inherit;
+      font-weight: 650; text-decoration: none; text-align: center; cursor: pointer;
     }
-    main {
-      width: min(100%, 420px);
-      padding: 30px 22px;
-      border-radius: 24px;
-      background: white;
-      text-align: center;
+    .market-strip {
+      display: block; width: 100%; text-align: left; padding: 15px 18px; color: white;
+      background: #173f33; border-color: #173f33; border-radius: 16px;
     }
-    .logo { display: block;
-  width: 200px;
-  max-width: 75%;
-  height: auto;
-  margin: 0 auto; }
+    .market-strip strong { display: block; font-size: 1.05rem; }
+    .market-strip small { margin-top: 3px; color: #d5eadd; }
+    .card {
+      margin-top: 12px; padding: 10px; background: #f9fcf9; border: 1px solid #cadfd0;
+      border-radius: 22px; box-shadow: 0 12px 26px #173d321c;
+    }
+    .face { border: 1px solid #c9ddce; border-radius: 15px; padding: 30px 14px; }
+    .front { text-align: center; }
     .profile {
-      display: block;
-      width: 110px;
-      height: 110px;
-      margin: 16px auto;
-      border-radius: 50%;
-      object-fit: cover;
+      display: block; width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+      margin: 0 auto 16px; padding: 3px; background: white; border: 2px solid #b6954e;
     }
-    h1 { margin: 0; font-size: 22px; }
-    a {
-      display: block;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #24624e;
-      color: white;
-      text-decoration: none;
-    }
+    .logo { display: block; width: min(200px, 75%); height: auto; margin: 0 auto 10px; }
+    .name { margin-top: 10px; font-weight: 700; }
+    .phone-numbers { display: grid; justify-content: center; gap: 5px; margin-top: 16px; }
+    .phone-numbers a { display: grid; grid-template-columns: 3.25rem auto; align-items: baseline; gap: 8px; color: #235b4b; text-align: left; text-decoration: none; font-weight: 700; }
+    .phone-numbers small { text-align: right; }
+    .toggle { margin: 18px auto 0; padding: 7px 16px; border-radius: 24px; font-size: .9rem; }
+    .trades { padding: 20px 14px; }
+    .trades small { margin-top: 5px; }
+    .trade-list { margin: 10px 0 0; padding: 0; list-style: none; }
+    .trade-list li { padding: 8px 0; border-top: 1px solid #dde9e1; }
+    nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    nav > * { grid-column: span 2; font-size: .86rem; padding-inline: 4px; }
+    nav .half { grid-column: span 3; }
+    nav .primary { grid-column: 1 / -1; background: #24624e; color: white; border-color: #24624e; font-size: 1rem; }
+    nav .chat { background: #e9f3e8; }
+    button:disabled { cursor: default; color: #4a6358; }
+    #share-status:empty { display: none; }
+    #share-status { margin-top: 6px; overflow-wrap: anywhere; font-size: .88rem; }
+    .links { display: grid; gap: 8px; margin-top: 12px; }
+    .links .action { grid-template-columns: 1fr auto; justify-items: start; padding: 10px 14px; text-align: left; }
+    .links small { font-weight: 400; }
   </style>
 </head>
 <body>
   <main>
-    <img class="logo" src="./민트 건물과 금빛 창문의 평촌 로고.png"
-         alt="평촌좋은집부동산 로고">
-    <img class="profile" src="./블로그프로필.jpg" alt="좋은집소장 프로필">
-    <h1>평촌좋은집공인중개사사무소</h1>
-    <p>좋은집소장</p>
-    <a href="tel:031-384-1400">사무소 전화 031-384-1400</a>
-    <a href="https://blog.naver.com/master_roh">네이버 블로그</a>
+    <button class="market-strip" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
+      <strong>안양 아파트 최근 실거래가</strong>
+      <small id="market-summary">평촌트리지아 · 호계동 무궁화단지</small>
+    </button>
+
+    <section class="card" aria-label="좋은집소장 명함">
+      <header class="face front" id="front-face">
+        <img class="profile" src="./블로그프로필.jpg" alt="좋은집소장 프로필" width="120" height="120">
+        <img class="logo" src="./민트 건물과 금빛 창문의 평촌 로고.png" alt="평촌좋은집부동산 로고" width="960" height="505">
+        <h1>평촌좋은집공인중개사사무소</h1>
+        <p class="name">좋은집소장</p>
+        <div class="phone-numbers">
+          <a href="tel:010-4332-1400"><small>휴대폰</small>010-4332-1400</a>
+          <a href="tel:031-384-1400"><small>사무실</small>031-384-1400</a>
+        </div>
+        <button class="toggle" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">최근 실거래가 보기</button>
+      </header>
+
+      <section class="face trades" id="trades-face" aria-labelledby="trades-title" hidden>
+        <h2 id="trades-title" tabindex="-1">최근 아파트 매매 실거래가</h2>
+        <p>평촌트리지아 · 호계동 무궁화단지</p>
+        <small id="trades-status" role="status">거래 자료를 불러오는 중이에요.</small>
+        <ul class="trade-list" id="trade-list"></ul>
+        <small>자료 출처 · 국토교통부 아파트 매매 실거래가</small>
+        <button class="toggle" id="show-front" type="button" aria-controls="front-face">명함 앞면 보기</button>
+      </section>
+    </section>
+
+    <nav aria-label="연락 및 명함 공유">
+      <a class="action primary" href="tel:010-4332-1400">전화 상담하기</a>
+      <a class="action half" href="sms:010-4332-1400">문자 보내기</a>
+      <a class="action half chat" id="open-chat-link" hidden>안양 집톡 입장</a>
+      <button class="half chat" id="open-chat-pending" type="button" disabled>안양 집톡 준비 중</button>
+      <a class="action" href="https://map.naver.com/p/search/평촌좋은집공인중개사사무소">찾아오는 길</a>
+      <button id="contact" type="button">연락처 저장</button>
+      <button id="share" type="button">명함 보내기</button>
+    </nav>
+    <p id="share-status" role="status"></p>
+
+    <section class="links" aria-label="평촌 부동산 정보">
+      <button class="action" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
+        <span>안양 아파트 실거래가<small>국토교통부 공개 자료</small></span><span aria-hidden="true">›</span>
+      </button>
+      <a class="action" href="https://blog.naver.com/master_roh">
+        <span>네이버 블로그<small>평촌·호계동 매물과 시장 동향</small></span><span aria-hidden="true">›</span>
+      </a>
+    </section>
   </main>
+
+  <script>
+    // 안양 집톡 단체방 공유 주소를 아래 따옴표 사이에 넣으세요.
+    const openChatUrl = '';
+    if (openChatUrl) {
+      const openChatLink = document.querySelector('#open-chat-link');
+      openChatLink.href = openChatUrl;
+      openChatLink.hidden = false;
+      document.querySelector('#open-chat-pending').hidden = true;
+    }
+
+    const frontFace = document.querySelector('#front-face');
+    const tradesFace = document.querySelector('#trades-face');
+    const tradeButtons = document.querySelectorAll('[data-show-trades]');
+
+    function setTradesOpen(open) {
+      frontFace.hidden = open;
+      tradesFace.hidden = !open;
+      for (const button of tradeButtons) button.setAttribute('aria-expanded', String(open));
+      document.querySelector(open ? '#trades-title' : '#front-face button').focus();
+    }
+
+    for (const button of tradeButtons) {
+      button.addEventListener('click', () => setTradesOpen(true));
+    }
+    document.querySelector('#show-front').addEventListener('click', () => setTradesOpen(false));
+
+    function formatPrice(amount) {
+      const eok = Math.floor(amount / 10000);
+      const rest = amount % 10000;
+      if (!eok) return rest.toLocaleString('ko-KR') + '만 원';
+      return rest ? eok + '억 ' + rest.toLocaleString('ko-KR') + '만 원' : eok + '억 원';
+    }
+
+    async function showTrades() {
+      const status = document.querySelector('#trades-status');
+      const list = document.querySelector('#trade-list');
+      try {
+        const response = await fetch('./trades.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('거래 파일을 열 수 없음');
+        const data = await response.json();
+        const dateFormat = new Intl.DateTimeFormat('ko-KR', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
+          hour: 'numeric', minute: '2-digit'
+        });
+        status.textContent = '자료 조회 ' + dateFormat.format(new Date(data.updatedAt)) + ' · 한국시간';
+        if (!data.trades.length) {
+          status.textContent += ' · 조회 기간 내 표시할 거래가 없어요.';
+        }
+        const newest = data.trades[0];
+        if (newest) {
+          document.querySelector('#market-summary').textContent =
+            newest.name + ' · ' + newest.area + '㎡ · ' + formatPrice(newest.amount);
+        }
+        for (const trade of data.trades) {
+          const item = document.createElement('li');
+          const name = document.createElement('strong');
+          const details = document.createElement('small');
+          name.textContent = trade.name + ' · ' + formatPrice(trade.amount);
+          details.textContent = '전용 ' + trade.area + '㎡ · 계약일 ' + trade.date;
+          item.append(name, details);
+          list.append(item);
+        }
+      } catch {
+        status.textContent = '현재 거래 자료를 불러올 수 없어요.';
+      }
+    }
+    showTrades();
+
+    document.querySelector('#contact').addEventListener('click', () => {
+      const card = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'N:좋은집소장;;;;',
+        'FN:좋은집소장',
+        'ORG:평촌좋은집공인중개사사무소',
+        'TEL;TYPE=CELL:010-4332-1400',
+        'TEL;TYPE=WORK:031-384-1400',
+        'URL:https://blog.naver.com/master_roh',
+        'END:VCARD',
+        ''
+      ].join('\r\n');
+      const url = URL.createObjectURL(new Blob([card], { type: 'text/vcard;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'goodhome-contact.vcf';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.querySelector('#share').addEventListener('click', async () => {
+      const status = document.querySelector('#share-status');
+      const url = new URL(window.location.pathname, window.location.origin).href;
+      status.textContent = '';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = '명함 주소를 복사했어요.';
+      } catch {
+        status.textContent = '명함 주소를 복사해 주세요. ' + url;
+      }
+    });
+  </script>
 </body>
 </html>
+
+
+
