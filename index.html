@@ -61,15 +61,23 @@
       color: #203b31;
       padding: 16px 16px 24px;
     }
-    .market-strip { background: #24493b; border-color: #24493b; border-radius: 12px; }
-    .market-strip strong { font-size: 1rem; }
-    .market-strip small { color: #f1e2bd; }
     .market-banner { position: relative; }
-    .market-banner .market-strip { text-align: center; padding-inline: 35px; }
+    .market-banner .market-strip {
+      padding: 16px 38px; text-align: center; border: 1px solid #c8a455;
+      border-radius: 16px; background: linear-gradient(145deg, #285746, #15342b);
+      box-shadow: 0 5px 15px #23473833;
+    }
+    .market-strip > strong { font-size: clamp(17px, 4.8vw, 22px); line-height: 1.3; }
+    .market-strip small {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+      gap: 2px 7px; margin-top: 8px; color: #fff4d8;
+      font-size: clamp(15px, 4.2vw, 18px); line-height: 1.3; font-weight: 700;
+    }
+    .market-price { color: #ffd98c; font-size: 1.12em; font-weight: 850; }
     .market-rotation {
       position: absolute; top: 50%; right: 5px; transform: translateY(-50%);
-      width: 29px; min-height: 32px; padding: 0; border-radius: 8px;
-      background: transparent; border-color: transparent; color: #f1e2bd; font-size: 14px;
+      width: 30px; min-height: 34px; padding: 0; border-radius: 8px;
+      background: #f6e3b519; border-color: #f6e3b54d; color: #fff0c4; font-size: 14px;
     }
     .card {
       background: linear-gradient(145deg, #fffdf7, #f6efd9);
@@ -144,9 +152,13 @@
         <button class="toggle" id="show-front" type="button" aria-controls="front-face"><span class="menu-label"><svg class="menu-icon menu-icon--switch" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 0 0-13-3L4 8m0-4v4h4m-4 8a8 8 0 0 0 13 3l3-3m0 4v-4h-4"/></svg>명함 앞면 보기</span></button>
       </section>
       <section class="face trades" id="district-face" aria-labelledby="district-title" hidden>
-        <h2 id="district-title" tabindex="-1">안양 동안구 아파트 실거래가(매일 업데이트)</h2>
+        <h2 id="district-title" tabindex="-1">안양 동안구 아파트 실거래가</h2>
+        <small>(매일 업데이트)</small>
         <p>이번 달과 직전 두 달의 아파트 매매 신고 자료</p>
         <small id="district-status" role="status">거래 자료를 불러오는 중이에요.</small>
+        <select class="trade-search" id="district-neighborhood" aria-label="동 선택" hidden>
+          <option value="">전체 동</option>
+        </select>
         <input class="trade-search" id="district-search" type="search"
           aria-label="동 또는 단지 검색" placeholder="동 또는 단지 검색" hidden>
         <small id="district-count"></small>
@@ -170,7 +182,7 @@
 
     <section class="links" aria-label="평촌 부동산 정보">
       <button class="action" id="show-district" type="button" aria-controls="district-face" aria-expanded="false">
-        <span class="menu-label"><svg class="menu-icon menu-icon--trades" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg><span>안양 동안구 아파트 실거래가(매일 업데이트)<small>국토교통부 공개 자료</small></span></span><span aria-hidden="true">›</span>
+        <span class="menu-label"><svg class="menu-icon menu-icon--trades" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg><span>안양 동안구 아파트 실거래가<small>(매일 업데이트)</small></span></span><span aria-hidden="true">›</span>
       </button>
       <a class="action" href="https://blog.naver.com/master_roh">
         <span class="menu-label"><svg class="menu-icon menu-icon--blog" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><span>네이버 블로그<small>평촌·호계동 매물과 시장 동향</small></span></span><span aria-hidden="true">›</span>
@@ -231,7 +243,12 @@
 
       function showCurrent() {
         const trade = trades[index];
-        summary.textContent = trade.name + ' · ' + trade.area + '㎡ · ' + formatPrice(trade.amount);
+        const details = document.createElement('span');
+        details.textContent = trade.name + ' · ' + trade.area + '㎡';
+        const price = document.createElement('strong');
+        price.className = 'market-price';
+        price.textContent = formatPrice(trade.amount);
+        summary.replaceChildren(details, price);
       }
 
       function updateRotation(play) {
@@ -277,6 +294,7 @@
       status.textContent = checkedAt;
       const list = document.querySelector('#district-list');
       const search = document.querySelector('#district-search');
+      const neighborhood = document.querySelector('#district-neighborhood');
       const count = document.querySelector('#district-count');
       const more = document.querySelector('#district-more');
       let shown = 0;
@@ -295,13 +313,24 @@
       function filterTrades() {
         const query = search.value.replace(/\s+/g, '').toLowerCase();
         matches = trades.filter(trade =>
-          (trade.neighborhood + trade.name).replace(/\s+/g, '').toLowerCase().includes(query)
+          (!neighborhood.value || trade.neighborhood === neighborhood.value) &&
+          ((trade.neighborhood || '') + trade.name).replace(/\s+/g, '').toLowerCase().includes(query)
         );
         shown = 0;
         list.replaceChildren();
         showNextPage();
       }
 
+      const neighborhoods = [...new Set(trades.map(trade => trade.neighborhood).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'ko'));
+      for (const name of neighborhoods) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        neighborhood.append(option);
+      }
+      neighborhood.hidden = !neighborhoods.length;
+      neighborhood.addEventListener('change', filterTrades);
       search.hidden = !trades.length;
       search.addEventListener('input', filterTrades);
       more.addEventListener('click', showNextPage);
