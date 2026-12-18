@@ -5,6 +5,7 @@ import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlencode
 from urllib.request import urlopen
 from xml.etree import ElementTree
@@ -42,6 +43,11 @@ def read_trade(item):
     return None
 
 
+def response_code(root):
+    code = (root.findtext("header/resultCode") or root.findtext(".//returnReasonCode") or "").strip()
+    return code if re.fullmatch(r"[0-9]{1,4}", code) else ""
+
+
 def request_page(service_key, month, page):
     query = urlencode({
         "serviceKey": service_key, "LAWD_CD": "41173",
@@ -49,12 +55,29 @@ def request_page(service_key, month, page):
     })
     try:
         with urlopen(f"{ENDPOINT}?{query}", timeout=25) as response:
-            root = ElementTree.fromstring(response.read())
-    except (OSError, ElementTree.ParseError):
-        raise RuntimeError("국토부 API 응답을 받거나 읽을 수 없습니다.") from None
+            payload = response.read()
+    except HTTPError as error:
+        message = f"국토부 API HTTP {error.code}"
+        with error:
+            try:
+                root = ElementTree.fromstring(error.read())
+                code = response_code(root)
+                if code:
+                    message += f" · 응답 코드 {code}"
+            except (OSError, ElementTree.ParseError):
+                pass
+        raise RuntimeError(message) from None
+    except (URLError, OSError):
+        raise RuntimeError("국토부 API에 연결하지 못했습니다.") from None
 
-    if root.findtext("header/resultCode") not in {"000", "00"}:
-        raise RuntimeError("국토부 API가 요청을 승인하지 않았습니다. 서비스 이용 승인을 확인하세요.")
+    try:
+        root = ElementTree.fromstring(payload)
+    except ElementTree.ParseError:
+        raise RuntimeError("국토부 API가 XML 형식의 응답을 반환하지 않았습니다.") from None
+
+    code = response_code(root)
+    if root.find("body") is None or code not in {"000", "00"}:
+        raise RuntimeError(f"국토부 API 응답 코드 {code or '확인 불가'}")
     return root.findall("body/items/item"), int(root.findtext("body/totalCount", "0"))
 
 
