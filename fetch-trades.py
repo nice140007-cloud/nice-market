@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlencode
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
-ENDPOINT = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade"
+ENDPOINT = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev"
 KST = timezone(timedelta(hours=9))
 COMPLEXES = {
     "평촌트리지아": ("평촌트리지아",),
