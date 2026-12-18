@@ -64,6 +64,13 @@
     .market-strip { background: #24493b; border-color: #24493b; border-radius: 12px; }
     .market-strip strong { font-size: 1rem; }
     .market-strip small { color: #f1e2bd; }
+    .market-banner { position: relative; }
+    .market-banner .market-strip { text-align: center; padding-inline: 35px; }
+    .market-rotation {
+      position: absolute; top: 50%; right: 5px; transform: translateY(-50%);
+      width: 29px; min-height: 32px; padding: 0; border-radius: 8px;
+      background: transparent; border-color: transparent; color: #f1e2bd; font-size: 14px;
+    }
     .card {
       background: linear-gradient(145deg, #fffdf7, #f6efd9);
       border: 1px solid #c9a765;
@@ -76,7 +83,7 @@
     .logo { width: min(204px, 78%); margin-bottom: 10px; }
     .name {
       font-family: Georgia, "Noto Serif CJK KR", serif;
-      font-size: 28px; font-weight: 750; margin: 8px auto 0;
+      font-size: 28px; font-weight: 900; -webkit-text-stroke: .2px currentColor; margin: 8px auto 0;
     }
     .person-role { color: #775b2d; font-size: .84rem; margin-top: 10px; }
     .person-role::before {
@@ -85,7 +92,7 @@
     }
     .office-address { display: inline-block; margin-top: 20px; color: #56635a; font-size: .75rem; text-decoration: none; }
     .phone-numbers { margin-top: 12px; }
-    .phone-numbers a { font-size: 17px; }
+    .phone-numbers a { font-size: clamp(19px, 5.8vw, 24px); font-weight: 850; line-height: 1.3; }
 
     .toggle { background: #fffaf0; border-color: #c9a765; min-height: 40px; margin-top: 15px; }
     nav .primary { background: #24493b; border-color: #24493b; }
@@ -101,10 +108,14 @@
 </head>
 <body>
   <main>
-    <button class="market-strip" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
-      <strong>안양 아파트 최근 실거래가</strong>
-      <small id="market-summary">평촌트리지아 · 호계동 무궁화단지</small>
-    </button>
+    <div class="market-banner">
+      <button class="market-strip" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false">
+        <strong>안양 아파트 최근 실거래가</strong>
+        <small id="market-summary">평촌트리지아 · 호계동 무궁화단지</small>
+      </button>
+      <button class="market-rotation" id="market-rotation" type="button"
+        aria-label="실거래가 자동 전환 멈추기" title="실거래가 자동 전환 멈추기" hidden>⏸</button>
+    </div>
 
     <section class="card" aria-label="좋은집소장 명함">
       <header class="face front" id="front-face">
@@ -116,7 +127,7 @@
           <a href="tel:010-4332-1400" aria-label="휴대폰 010-4332-1400"><span class="phone-label">휴대폰</span><span>010-4332-1400</span></a>
           <a href="tel:031-384-1400" aria-label="사무실 031-384-1400"><span class="phone-label">사무실</span><span>031-384-1400</span></a>
         </div>
-        <a class="office-address" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EC%95%88%EC%96%91%EC%8B%9C%20%EB%8F%99%EC%95%88%EA%B5%AC%20%EA%B7%80%EC%9D%B8%EB%A1%9C152%20%EB%AC%B4%EA%B6%81%ED%99%94%EA%B8%88%ED%98%B8%EC%95%84%ED%8C%8C%ED%8A%B8%EC%83%81%EA%B0%80%EB%8F%99%20104%ED%98%B8">경기 안양시 동안구 귀인로152 무궁화금호아파트상가동 104호</a>
+        <a class="office-address" href="https://pcmap.place.naver.com/place/71599494/home">경기 안양시 동안구 귀인로152 무궁화금호아파트상가동 104호</a>
         <button class="toggle" type="button" data-show-trades aria-controls="trades-face" aria-expanded="false"><span class="menu-label"><svg class="menu-icon menu-icon--switch" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 0 0-13-3L4 8m0-4v4h4m-4 8a8 8 0 0 0 13 3l3-3m0 4v-4h-4"/></svg>최근 실거래가 보기</span></button>
       </header>
 
@@ -135,7 +146,7 @@
       <a class="action half" href="sms:010-4332-1400"><span class="menu-label"><svg class="menu-icon menu-icon--message" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>문자 보내기</span></a>
       <a class="action half chat" id="open-chat-link" hidden><span class="menu-label"><svg class="menu-icon menu-icon--chat" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 7 0 0 1-8 7H9l-4 2 1-4a8 7 0 1 1 14-5Z"/></svg>안양 집톡 입장</span></a>
       <button class="half chat" id="open-chat-pending" type="button" disabled><span class="menu-label"><svg class="menu-icon menu-icon--chat" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 7 0 0 1-8 7H9l-4 2 1-4a8 7 0 1 1 14-5Z"/></svg>안양 집톡 준비 중</span></button>
-      <a class="action" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EC%95%88%EC%96%91%EC%8B%9C%20%EB%8F%99%EC%95%88%EA%B5%AC%20%EA%B7%80%EC%9D%B8%EB%A1%9C152%20%EB%AC%B4%EA%B6%81%ED%99%94%EA%B8%88%ED%98%B8%EC%95%84%ED%8C%8C%ED%8A%B8%EC%83%81%EA%B0%80%EB%8F%99%20104%ED%98%B8"><span class="menu-label stacked"><svg class="menu-icon menu-icon--pin" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>찾아오시는 길</span></a>
+      <a class="action" href="https://pcmap.place.naver.com/place/71599494/home"><span class="menu-label stacked"><svg class="menu-icon menu-icon--pin" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>찾아오시는 길</span></a>
       <button id="contact" type="button"><span class="menu-label stacked"><svg class="menu-icon menu-icon--contact" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v7m-3.5-3.5h7"/></svg>연락처 저장</span></button>
       <button id="share" type="button"><span class="menu-label stacked"><svg class="menu-icon menu-icon--share" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>명함 보내기</span></button>
     </nav>
@@ -184,6 +195,41 @@
       return rest ? eok + '억 ' + rest.toLocaleString('ko-KR') + '만 원' : eok + '억 원';
     }
 
+    function showMarketSummary(trades) {
+      if (!trades.length) return;
+      const summary = document.querySelector('#market-summary');
+      const rotation = document.querySelector('#market-rotation');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+      let timer;
+
+      function showCurrent() {
+        const trade = trades[index];
+        summary.textContent = trade.name + ' · ' + trade.area + '㎡ · ' + formatPrice(trade.amount);
+      }
+
+      function updateRotation(play) {
+        window.clearInterval(timer);
+        timer = undefined;
+        if (play) {
+          timer = window.setInterval(() => {
+            index = (index + 1) % trades.length;
+            showCurrent();
+          }, 4000);
+        }
+        const label = play ? '실거래가 자동 전환 멈추기' : '실거래가 자동 전환 시작하기';
+        rotation.textContent = play ? '⏸' : '▶';
+        rotation.setAttribute('aria-label', label);
+        rotation.title = label;
+      }
+
+      showCurrent();
+      if (trades.length < 2) return;
+      rotation.hidden = false;
+      rotation.addEventListener('click', () => updateRotation(timer === undefined));
+      updateRotation(!reducedMotion.matches);
+    }
+
     async function showTrades() {
       const status = document.querySelector('#trades-status');
       const list = document.querySelector('#trade-list');
@@ -199,11 +245,7 @@
         if (!data.trades.length) {
           status.textContent += ' · 조회 기간 내 표시할 거래가 없어요.';
         }
-        const newest = data.trades[0];
-        if (newest) {
-          document.querySelector('#market-summary').textContent =
-            newest.name + ' · ' + newest.area + '㎡ · ' + formatPrice(newest.amount);
-        }
+        showMarketSummary(data.trades);
         for (const trade of data.trades) {
           const item = document.createElement('li');
           const name = document.createElement('strong');
