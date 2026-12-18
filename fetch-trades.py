@@ -30,19 +30,31 @@ def read_trade(item):
     def field(name):
         return (item.findtext(name) or "").strip()
 
-    if field("umdNm") != "호계동" or field("cdealDay") or field("cdealType") not in {"", "N"}:
+    if field("cdealDay") or field("cdealType") not in {"", "N"}:
         return None
-    name = re.sub(r"[\s()·-]", "", field("aptNm")).removesuffix("아파트")
-    for display_name, aliases in COMPLEXES.items():
-        if name in aliases:
-            contract_date = date(*(int(field(key)) for key in ("dealYear", "dealMonth", "dealDay")))
-            return {
-                "name": display_name,
-                "date": contract_date.isoformat(),
-                "area": field("excluUseAr"),
-                "amount": int(field("dealAmount").replace(",", "")),
-            }
-    return None
+    contract_date = date(*(int(field(key)) for key in ("dealYear", "dealMonth", "dealDay")))
+    return {
+        "neighborhood": field("umdNm"),
+        "name": field("aptNm"),
+        "date": contract_date.isoformat(),
+        "area": field("excluUseAr"),
+        "amount": int(field("dealAmount").replace(",", "")),
+    }
+
+
+def neighborhood_highlights(trades):
+    highlights = []
+    for trade in trades:
+        if trade["neighborhood"] != "호계동":
+            continue
+        name = re.sub(r"[\s()·-]", "", trade["name"]).removesuffix("아파트")
+        for display_name, aliases in COMPLEXES.items():
+            if name in aliases:
+                highlights.append({**trade, "name": display_name})
+                break
+        if len(highlights) == 8:
+            break
+    return highlights
 
 
 def response_code(root):
@@ -111,7 +123,7 @@ def collect(service_key, today, fetch=request_page):
                 raise RuntimeError("국토부 API에서 일부 거래 페이지가 누락되었습니다.")
             page += 1
         month = (month - timedelta(days=1)).replace(day=1)
-    return sorted(trades, key=lambda trade: trade["date"], reverse=True)[:8]
+    return sorted(trades, key=lambda trade: trade["date"], reverse=True)
 
 
 def main():
@@ -119,7 +131,12 @@ def main():
     if not key:
         sys.exit("GitHub Actions의 SERVICE_KEY Secret을 확인하세요.")
     now = datetime.now(KST)
-    output = {"updatedAt": now.isoformat(timespec="seconds"), "trades": collect(key, now.date())}
+    district_trades = collect(key, now.date())
+    output = {
+        "updatedAt": now.isoformat(timespec="seconds"),
+        "trades": neighborhood_highlights(district_trades),
+        "districtTrades": district_trades,
+    }
     Path(sys.argv[1]).write_text(json.dumps(output, ensure_ascii=False), encoding="utf-8")
 
 
