@@ -4,7 +4,9 @@ import os
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
+from http.client import HTTPException
 from pathlib import Path
+from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlencode
 from urllib.request import urlopen
@@ -48,27 +50,38 @@ def response_code(root):
     return code if re.fullmatch(r"[0-9]{1,4}", code) else ""
 
 
+def download_xml(url):
+    for attempt, delay in enumerate((2, 5, 0), start=1):
+        try:
+            with urlopen(url, timeout=25) as response:
+                return response.read()
+        except HTTPError as error:
+            message = f"국토부 API HTTP {error.code}"
+            with error:
+                try:
+                    code = response_code(ElementTree.fromstring(error.read()))
+                    if code:
+                        message += f" · 응답 코드 {code}"
+                except (OSError, HTTPException, ElementTree.ParseError):
+                    pass
+            if error.code not in {500, 502, 503, 504}:
+                raise RuntimeError(message) from None
+        except (OSError, HTTPException) as error:
+            reason = error.reason if isinstance(error, URLError) else error
+            message = f"국토부 API 연결 실패 ({type(reason).__name__})"
+
+        if not delay:
+            raise RuntimeError(f"{message} · {attempt}회 시도") from None
+        print(f"{message} · {delay}초 후 다시 시도합니다.", file=sys.stderr, flush=True)
+        sleep(delay)
+
+
 def request_page(service_key, month, page):
     query = urlencode({
         "serviceKey": service_key, "LAWD_CD": "41173",
         "DEAL_YMD": month, "pageNo": page, "numOfRows": 200,
     })
-    try:
-        with urlopen(f"{ENDPOINT}?{query}", timeout=25) as response:
-            payload = response.read()
-    except HTTPError as error:
-        message = f"국토부 API HTTP {error.code}"
-        with error:
-            try:
-                root = ElementTree.fromstring(error.read())
-                code = response_code(root)
-                if code:
-                    message += f" · 응답 코드 {code}"
-            except (OSError, ElementTree.ParseError):
-                pass
-        raise RuntimeError(message) from None
-    except (URLError, OSError):
-        raise RuntimeError("국토부 API에 연결하지 못했습니다.") from None
+    payload = download_xml(f"{ENDPOINT}?{query}")
 
     try:
         root = ElementTree.fromstring(payload)
